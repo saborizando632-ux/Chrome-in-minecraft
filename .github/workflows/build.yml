@@ -9,7 +9,13 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 9.2.1 }
+      - name: Achar a pasta do projeto
+        id: p
+        run: |
+          f=$(find . -name settings.gradle -not -path './.git/*' | head -n1)
+          echo "Arquivos encontrados:"; find . -maxdepth 3 -not -path './.git/*' | head -40
+          echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
       - run: gradle build
-        working-directory: chrome-in-minecraft
+        working-directory: ${{ steps.p.outputs.dir }}
       - uses: actions/upload-artifact@v4
-        with: { name: chrome-in-minecraft, path: chrome-in-minecraft/build/libs/*.jar }
+        with: { name: chrome-in-minecraft, path: "**/build/libs/*.jar" }
